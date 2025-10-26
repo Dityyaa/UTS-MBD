@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  postgres_ditya:  # a. Nama kontainer: postgres_NAMA (misal: ditya)
+    container_name: postgres_ditya
+    image: postgres:15-alpine  # b. Gunakan versi 9-15 (contoh: 15-alpine)
+    restart: always
+    env_file:
+      - .env  # c. Sembunyikan username dan password dalam .env
+    environment:
+      # Menggunakan variabel dari .env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432" # d. Expose port 22XXX (misalnya 22130) ke port default 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+
+  pgadmin_ditya: # a. Nama kontainer: pgadmin_NAMA (misal: ditya)
+    container_name: pgadmin_ditya
+    image: dpage/pgadmin4:latest # b. Gunakan PGADMIN4
+    restart: always
+    env_file:
+      - .env
+    environment:
+      # Menggunakan variabel dari .env
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "${PGADMIN_PORT}:80" # c. Expose port 44XXX (misalnya 44130) ke port default 80
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - app_network
+    depends_on:
+      - postgres_ditya
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  app_network:
+    driver: bridge
